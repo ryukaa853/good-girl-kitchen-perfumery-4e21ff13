@@ -33,8 +33,20 @@ Safety: Patch-test first: one drop on the inner elbow, wait 24 hours; do not use
 """
 
 
+NOTES = ("almond", "coffee", "tuberose", "jasmine sambac",
+         "tonka bean", "cacao", "vanilla")
+CONCENTRATE_G = (0.30, 0.45, 0.60, 0.45, 0.45, 0.30, 0.45)
+ALCOHOL_G = 27.00
+
+
 def main() -> None:
     assert 1 <= len(RECIPE) <= 1000, len(RECIPE)
+    # The recipe must name every public note and no batch maths may drift:
+    # 3.00 g concentrate + 27.00 g alcohol is the stated 30.00 g, ~10%.
+    assert all(note in RECIPE for note in NOTES)
+    assert abs(sum(CONCENTRATE_G) - 3.00) < 1e-9
+    assert abs(sum(CONCENTRATE_G) + ALCOHOL_G - 30.00) < 1e-9
+    assert "patch-test" in RECIPE.lower() and "4 weeks" in RECIPE
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as fh:
         fh.write(RECIPE)
